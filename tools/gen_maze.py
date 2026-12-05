@@ -30,7 +30,7 @@ LEFT_HALF = [
     "######.       ",  # 10  empty lane around the enemy pen
     "######.# #### ",  # 11  pen top wall, door at cols 13-14
     "######.# #    ",  # 12  pen interior
-    "######.# #    ",  # 13  pen interior
+    "      .# #    ",  # 13  pen interior; cols 0-5 open = side tunnel (wraps to the other side)
     "######.# #####",  # 14  pen bottom wall
     "######.       ",  # 15  empty lane
     "######.#.#####",  # 16
@@ -49,6 +49,7 @@ LEFT_HALF = [
 
 CODE = {" ": 0, "#": 1, ".": 2, "o": 3}
 N = 28
+TUNNEL_ROWS = {13}   # rows whose left and right edges are open: entities wrap side to side
 
 
 def build():
@@ -62,10 +63,13 @@ def build():
 
 
 def check(rows):
-    # Border must be solid wall so nothing can walk off the maze.
+    # Border must be solid wall, except both ends of each tunnel row.
     for i in range(N):
-        assert rows[0][i] == rows[N - 1][i] == rows[i][0] == rows[i][N - 1] == "#", \
-            f"border open at index {i}"
+        assert rows[0][i] == rows[N - 1][i] == "#", f"top/bottom border open at col {i}"
+        if i in TUNNEL_ROWS:
+            assert rows[i][0] == rows[i][N - 1] == " ", f"tunnel row {i} must be empty at both ends"
+        else:
+            assert rows[i][0] == rows[i][N - 1] == "#", f"side border open at row {i}"
     # Every non-wall tile must be reachable from every other (one connected region).
     open_tiles = {(r, c) for r in range(N) for c in range(N) if rows[r][c] != "#"}
     start = next(iter(open_tiles))
@@ -73,7 +77,7 @@ def check(rows):
     while q:
         r, c = q.popleft()
         for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            n = (r + dr, c + dc)
+            n = (r + dr, (c + dc) % N)   # % N: the tunnel wraps side to side
             if n in open_tiles and n not in seen:
                 seen.add(n)
                 q.append(n)
