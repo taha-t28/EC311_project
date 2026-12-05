@@ -35,3 +35,12 @@ source <path-to-repo>/tools/add_role1_sources.tcl
 
 To change the maze, edit the drawing in `tools/gen_maze.py` and run `python tools/gen_maze.py`
 (it checks the border is closed and every open tile is reachable).
+
+## The full game (Roles 2-5)
+
+Sprites, player, enemies, game engine, menus, 7-segment display, sound and the side tunnel
+are described in [README_game.md](README_game.md). To set up Vivado for the full game:
+
+```
+source <path-to-repo>/tools/add_full_game.tcl
+```
