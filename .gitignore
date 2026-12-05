@@ -1,0 +1,21 @@
+# Vivado generated / per-machine files
+*.cache/
+*.hw/
+*.ip_user_files/
+*.sim/
+*.runs/
+*.gen/
+*.xpr
+.Xil/
+*.jou
+*.log
+*.str
+*.wdb
+*.pb
+xsim.dir/
+webtalk*
+__pycache__/
+
+# simulation output
+frame.ppm
+frame.png
