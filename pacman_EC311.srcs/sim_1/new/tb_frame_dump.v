@@ -15,21 +15,22 @@ module tb_frame_dump;
     );
 
     reg        we = 1'b0;
-    reg  [9:0] waddr = 10'd0;
-    wire [9:0] raddr_r, pellets_left;
+    reg  [10:0] waddr = 11'd0;
+    wire [10:0] raddr_r;
+    wire [9:0] pellets_left;
     wire [1:0] rdata_r;
     tile_map u_tiles (
-        .clk(clk), .rst(rst), .load_level(1'b0),
+        .clk(clk), .rst(rst), .maze_sel(4'd0), .load_level(1'b0),
         .we(we), .waddr(waddr), .wdata(2'd0),
         .raddr_r(raddr_r), .rdata_r(rdata_r),
-        .raddr_p(10'd0), .rdata_p(), .raddr_e(10'd0), .rdata_e(),
+        .raddr_p(11'd0), .rdata_p(), .raddr_e(11'd0), .rdata_e(),
         .pellets_left(pellets_left)
     );
 
     wire        in_maze;
     wire [11:0] rgb;
     maze_renderer u_render (
-        .px(px), .py(py), .video_on(video_on),
+        .clk(clk), .xl(1'b0), .maze_sel(4'd0), .px(px), .py(py), .video_on(video_on),
         .raddr_r(raddr_r), .rdata_r(rdata_r),
         .in_maze(in_maze), .maze_rgb(rgb)
     );
@@ -43,10 +44,10 @@ module tb_frame_dump;
     initial begin
         repeat (5) @(posedge clk);
         rst = 1'b0;
-        repeat (1100) @(posedge clk);          // power-up load done
-        // eat the pellets in row 1, cols 1..6 (address = row*32 + col)
+        repeat (2100) @(posedge clk);          // power-up load done
+        // eat the pellets in row 1, cols 1..6 (address = row*64 + col)
         for (i = 1; i <= 6; i = i + 1) begin
-            @(negedge clk); we = 1'b1; waddr = 32 + i;
+            @(negedge clk); we = 1'b1; waddr = 64 + i;
         end
         @(negedge clk); we = 1'b0;
         $display("pellets_left = %0d", pellets_left);

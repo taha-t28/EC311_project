@@ -5,10 +5,13 @@
 //   digit:  7    6    5    4  3  2  1  0
 //   shows:  n.   v.   -    s  s  s  s  s       e.g.  "3.1.-  120"
 //
-//   n      lives left (0..3), decimal point on
+//   n      lives left (0..5), decimal point on
 //   v      level (1..9; higher levels show 9), decimal point on
 //   -      a dash between the level and the score
 //   sssss  score, 0..65535, leading zeros blanked
+//   TIMED (timed = 1): the score digits show the clock instead, "  M.SS"
+//   (digit 2 = minutes with its decimal point as the colon, 1..0 = seconds),
+//   e.g. "3.1.-  3.45"
 //
 // Multiplexed: one digit lit at a time for 2^(SCAN_BITS-3) clks
 // (SCAN_BITS = 20: 1.3 ms per digit, ~95 Hz refresh, no flicker).
@@ -21,7 +24,9 @@ module seven_seg #(
     input  wire        clk,
     input  wire [15:0] score,
     input  wire [3:0]  level,
-    input  wire [1:0]  lives,
+    input  wire [2:0]  lives,
+    input  wire        timed,
+    input  wire [11:0] clock_mss,      // TIMED clock {M, S tens, S ones} BCD
     output reg  [6:0]  seg = 7'h7F,   // {CG, CF, CE, CD, CC, CB, CA}
     output reg         dp  = 1'b1,
     output reg  [7:0]  an  = 8'hFF
@@ -45,14 +50,16 @@ module seven_seg #(
     always @* begin
         dot = 1'b0;
         case (digit)
-            3'd7: begin sym = {2'b00, lives}; dot = 1'b1; end
+            3'd7: begin sym = {1'b0, lives}; dot = 1'b1; end
             3'd6: begin sym = level_digit;    dot = 1'b1; end
             3'd5: sym = SYM_DASH;
-            3'd4: sym = (d4 != 0)                                 ? d4 : SYM_BLANK;
-            3'd3: sym = (d4 != 0 || d3 != 0)                      ? d3 : SYM_BLANK;
-            3'd2: sym = (d4 != 0 || d3 != 0 || d2 != 0)           ? d2 : SYM_BLANK;
-            3'd1: sym = (d4 != 0 || d3 != 0 || d2 != 0 || d1 != 0) ? d1 : SYM_BLANK;
-            default: sym = d0;
+            3'd4: sym = timed ? SYM_BLANK : (d4 != 0)             ? d4 : SYM_BLANK;
+            3'd3: sym = timed ? SYM_BLANK : (d4 != 0 || d3 != 0)  ? d3 : SYM_BLANK;
+            3'd2: if (timed) begin sym = clock_mss[11:8]; dot = 1'b1; end
+                  else sym = (d4 != 0 || d3 != 0 || d2 != 0)      ? d2 : SYM_BLANK;
+            3'd1: sym = timed ? clock_mss[7:4] :
+                        (d4 != 0 || d3 != 0 || d2 != 0 || d1 != 0) ? d1 : SYM_BLANK;
+            default: sym = timed ? clock_mss[3:0] : d0;
         endcase
     end
 

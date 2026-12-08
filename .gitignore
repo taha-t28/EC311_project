@@ -19,3 +19,6 @@ __pycache__/
 # simulation output
 frame.ppm
 frame.png
+
+# command-line simulation (tools/run_tests.py)
+sim_run*/

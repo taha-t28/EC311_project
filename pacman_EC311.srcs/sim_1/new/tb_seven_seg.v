@@ -1,18 +1,23 @@
 `timescale 1ns / 1ps
 // tb_seven_seg: checks every digit (and decimal point) of seven_seg for a few
 // score / level / lives values. Fast scan: 4 clks per digit.
+// TIMED (timed = 1): the score digits show "  M.SS" from clock_mss (decimal
+// point on the minutes digit as the colon), whatever the score is.
 module tb_seven_seg;
     reg clk = 1'b0;
     always #5 clk = ~clk;
 
     reg  [15:0] score = 16'd0;
     reg  [3:0]  level = 4'd1;
-    reg  [1:0]  lives = 2'd3;
+    reg  [2:0]  lives = 3'd3;
+    reg         timed = 1'b0;
+    reg  [11:0] mss = 12'h000;
     wire [6:0]  seg;
     wire [7:0]  an;
     wire        dp;
     seven_seg #(.SCAN_BITS(5)) dut (
         .clk(clk), .score(score), .level(level), .lives(lives),
+        .timed(timed), .clock_mss(mss),
         .seg(seg), .dp(dp), .an(an)
     );
 
@@ -58,7 +63,7 @@ module tb_seven_seg;
                              score, level, lives, d, seen[d], e[d]);
                     errors = errors + 1;
                 end
-                if (seen_dp[d] !== ((d >= 6) ? 1'b0 : 1'b1)) begin
+                if (seen_dp[d] !== ((d >= 6 || (timed && d == 2)) ? 1'b0 : 1'b1)) begin
                     $display("ERROR: decimal point wrong on digit %0d", d); errors = errors + 1;
                 end
             end
@@ -74,6 +79,18 @@ module tb_seven_seg;
         expect_all(num(2), num(9), DASH, num(6), num(5), num(5), num(3), num(5));
         score = 10070; level = 9;  lives = 1;
         expect_all(num(1), num(9), DASH, num(1), num(0), num(0), num(7), num(0));
+        score = 500;   level = 3;  lives = 5;      // Easy: 5 lives
+        expect_all(num(5), num(3), DASH, BL, BL, num(5), num(0), num(0));
+        // TIMED: the clock instead of the score
+        timed = 1'b1;
+        score = 4321;  level = 1;  lives = 3;  mss = 12'h400;   // 4:00
+        expect_all(num(3), num(1), DASH, BL, BL, num(4), num(0), num(0));
+        score = 0;     level = 8;  lives = 1;  mss = 12'h029;   // 0:29
+        expect_all(num(1), num(8), DASH, BL, BL, num(0), num(2), num(9));
+        mss = 12'h305;                                           // 3:05
+        expect_all(num(1), num(8), DASH, BL, BL, num(3), num(0), num(5));
+        timed = 1'b0; score = 120; mss = 12'h305;                // back to the score
+        expect_all(num(1), num(8), DASH, BL, BL, num(1), num(2), num(0));
         if (errors == 0) $display("tb_seven_seg: PASS");
         else             $display("tb_seven_seg: FAIL, %0d errors", errors);
         $finish;
