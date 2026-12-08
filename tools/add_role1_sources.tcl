@@ -8,7 +8,7 @@ add_files -norecurse -fileset sources_1 [list \
     $s/sources_1/new/tile_map.v \
     $s/sources_1/new/maze_renderer.v \
     $s/sources_1/new/maze_test_top.v \
-    $s/sources_1/new/maze.mem ]
+    $s/sources_1/new/mazes.mem ]
 add_files -norecurse -fileset constrs_1 $s/constrs_1/new/nexys_a7_vga.xdc
 add_files -norecurse -fileset sim_1 [list \
     $s/sim_1/new/tb_vga_sync.v \

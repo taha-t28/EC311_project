@@ -2,12 +2,13 @@
 // -----------------------------------------------------------------------------
 // maze_test_top.v  --  Role 1 bring-up top for the Nexys A7-100T
 //
-// Shows the maze from maze.mem on the VGA port and the pellet count on LED[9:0]
+// Shows the standard maze (slot 0 of mazes.mem) on the VGA port and the pellet count on LED[9:0]
 // (270 = 0b01_0000_1110 for the shipped maze). No player or enemies yet:
 // the tile_map write port is tied off. The integrated top replaces this file.
 //
-// Output path: vga_sync counters -> async tile read -> renderer -> one register
-// stage; hsync/vsync go through the same register so they stay aligned with RGB.
+// Output path: vga_sync counters -> async tile read -> renderer (1 register
+// stage) -> output register; hsync/vsync go through 2 registers so they stay
+// aligned with RGB.
 // -----------------------------------------------------------------------------
 module maze_test_top (
     input  wire        CLK100MHZ,
@@ -35,16 +36,16 @@ module maze_test_top (
         .px(px), .py(py), .frame_tick(frame_tick)
     );
 
-    wire [9:0] raddr_r;
+    wire [10:0] raddr_r;
     wire [1:0] rdata_r;
     wire [9:0] pellets_left;
 
     tile_map u_tiles (
-        .clk(clk), .rst(rst), .load_level(1'b0),
-        .we(1'b0), .waddr(10'd0), .wdata(2'd0),
+        .clk(clk), .rst(rst), .maze_sel(4'd0), .load_level(1'b0),
+        .we(1'b0), .waddr(11'd0), .wdata(2'd0),
         .raddr_r(raddr_r), .rdata_r(rdata_r),
-        .raddr_p(10'd0),   .rdata_p(),
-        .raddr_e(10'd0),   .rdata_e(),
+        .raddr_p(11'd0),   .rdata_p(),
+        .raddr_e(11'd0),   .rdata_e(),
         .pellets_left(pellets_left)
     );
 
@@ -52,15 +53,21 @@ module maze_test_top (
     wire [11:0] maze_rgb;
 
     maze_renderer u_render (
-        .px(px), .py(py), .video_on(video_on),
+        .clk(clk), .maze_sel(4'd0),
+        .xl(1'b0), .px(px), .py(py), .video_on(video_on),
         .raddr_r(raddr_r), .rdata_r(rdata_r),
         .in_maze(in_maze), .maze_rgb(maze_rgb)
     );
 
+    // maze_rgb is 1 clk after px/py (and already black outside the maze), so
+    // hsync/vsync are delayed 1 clk more to stay aligned with it
+    reg hs_1 = 1'b1, vs_1 = 1'b1;
     always @(posedge clk) begin
-        VGA_HS <= hsync;
-        VGA_VS <= vsync;
-        {VGA_R, VGA_G, VGA_B} <= in_maze ? maze_rgb : 12'h000;
+        hs_1   <= hsync;
+        vs_1   <= vsync;
+        VGA_HS <= hs_1;
+        VGA_VS <= vs_1;
+        {VGA_R, VGA_G, VGA_B} <= maze_rgb;
     end
 
     assign LED = pellets_left;
