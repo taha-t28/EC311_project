@@ -14,7 +14,10 @@ EC 311 Introduction to Digital Logic Design, final project, Fall 2026.
 
 ## Demo video
 
-To be added (due 12/9).
+**[Watch the final demo video (MP4, 7:34)](https://github.com/taha-t28/EC311_project/releases/download/demo-video/Maze_Muncher_Demo_Video.mp4)**
+
+A walkthrough of the Verilog code, block diagram by block diagram, then a live demo of every mode on the
+board. It is also on the [demo-video release page](https://github.com/taha-t28/EC311_project/releases/tag/demo-video).
 
 ## Presentation
 
@@ -49,6 +52,44 @@ VGA monitor at 640x480, 60 Hz, and played with the board's push buttons or a USB
 
 All art, tunes, names and mazes are original.
 
+## Block diagrams
+
+The colours show which role built each block: Role 1 blue, Role 2 purple, Role 3 green, Role 4 red,
+Role 5 yellow, and grey for the board's pins and devices. They are drawn by `tools/gen_diagrams.py`
+(`python tools/gen_diagrams.py` redraws them; it renders with Microsoft Edge).
+
+**The whole system** (`top.v`)
+
+![System block diagram](docs/diagrams/01_system.png)
+
+**Role 1: VGA timing and the maze memory** (`vga_sync.v`, `tile_map.v`, `maze_renderer.v`)
+
+![VGA timing and tile map](docs/diagrams/02_vga_tilemap.png)
+
+**Role 2: the 3-clock pixel pipeline** (`maze_renderer.v`, `sprite_engine.v`, `wheel.v`, `pixel_mixer.v`)
+
+![Pixel pipeline](docs/diagrams/03_pixel_pipeline.png)
+
+**Role 3: inputs and the player state machine** (`debounce.v`, `ps2_rx.v`, `kbd_keys.v`, `player_ctrl.v`)
+
+![Inputs and player](docs/diagrams/04_input_player.png)
+
+**Role 4: one state machine for all five enemies** (`enemy_ai.v`, `lfsr.v`)
+
+![Enemy AI](docs/diagrams/05_enemy_ai.png)
+
+**Role 5: the game state machine** (`game_fsm.v`)
+
+![Game FSM](docs/diagrams/06_game_fsm.png)
+
+**Five modes, one design: the mode flags** (`game_fsm.v` to every block)
+
+![Mode flags](docs/diagrams/07_mode_flags.png)
+
+**The SUPER SPECIAL wheel** (`wheel.v`)
+
+![Super Special wheel](docs/diagrams/08_super_wheel.png)
+
 ## Screenshots
 
 From the `tb_top` simulation (the complete design with real VGA timing):
@@ -70,7 +111,7 @@ The Mrs. Munch mazes are in `docs/mazes/`, the Mrs. Munch and bonus item art in 
 | `pacman_EC311.srcs/sim_1/new/` | All Verilog testbenches |
 | `pacman_EC311.srcs/constrs_1/new/` | Constraint files: `nexys_a7.xdc` (full game), `nexys_a7_vga.xdc` (maze-only bring-up) |
 | `tools/` | Vivado setup scripts, the maze / art / wheel generators and the test runner |
-| `docs/` | Screenshots (`screens/`, `super/`), maze and sprite previews, the feature plan and design notes |
+| `docs/` | Block diagrams (`diagrams/`), screenshots (`screens/`, `super/`), maze and sprite previews, the feature plan and design notes |
 | `Maze_Muncher_Presentation.pptx` | Final presentation slides |
 
 ## How to run
