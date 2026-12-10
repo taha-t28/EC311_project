@@ -6,11 +6,16 @@ EC 311 Introduction to Digital Logic Design, final project, Fall 2026.
 
 ## Team
 
-- Taha
-- Mariana
-- Braden
-- Noah
-- Austin
+| Member | Role | What they built |
+|---|---|---|
+| Taha | Role 1: VGA timing and maze memory | `vga_sync.v`, `tile_map.v`, `maze_renderer.v`, the mazes |
+| Noah | Role 2: pixel pipeline and screen rendering | `sprite_engine.v`, `pixel_mixer.v`, `powerup_flash.v`, `wheel.v`, `top.v`, the art |
+| Austin | Role 3: player controls and input | `debounce.v`, `ps2_rx.v`, `kbd_keys.v`, `player_ctrl.v` |
+| Braden | Role 4: enemy AI | `enemy_ai.v`, `bonus_item.v`, `lfsr.v` |
+| Mariana | Role 5: game engine and state machine | `game_fsm.v`, `bin2bcd.v`, `seven_seg.v`, `audio_pwm.v` |
+
+The role numbers match the [Code structure](#code-structure) table and the colours in the
+[Block diagrams](#block-diagrams).
 
 ## Demo video
 
