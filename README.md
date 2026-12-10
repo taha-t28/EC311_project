@@ -26,7 +26,7 @@ board. It is also on the [demo-video release page](https://github.com/taha-t28/E
 
 ## Presentation
 
-[Maze Muncher EC 311.pptx](Maze%20Muncher%20EC%20311.pptx)
+[Maze_Muncher_Presentation.pptx](Maze_Muncher_Presentation.pptx)
 
 ## Overview
 
